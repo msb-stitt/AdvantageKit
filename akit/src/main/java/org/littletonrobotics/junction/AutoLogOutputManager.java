@@ -38,6 +38,13 @@ public class AutoLogOutputManager {
 
   private AutoLogOutputManager() {}
 
+  /** Clears the registered callbacks, scanned objects and allowed packages, for Logger. */
+  static void resetForTesting() {
+    callbacks.clear();
+    scannedObjectHashes.clear();
+    allowedPackages.clear();
+  }
+
   /**
    * Adds a new allowed package to use when scanning for annotations. By default, the parent class
    * where {@code @AutoLogOutput} is used must be within the same package as {@code Robot} (or a

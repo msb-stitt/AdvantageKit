@@ -20,6 +20,11 @@ import org.wpilib.util.AlertDataJNI;
 class AlertLogger {
   private static final Set<String> knownGroups = new HashSet<>();
 
+  /** Forgets the alert groups seen, for Logger. */
+  static void resetForTesting() {
+    knownGroups.clear();
+  }
+
   /** Log the current state of all alerts as outputs. */
   public static void periodic() {
     AlertDataJNI.AlertInfo[] allAlerts = AlertDataJNI.getAlerts();

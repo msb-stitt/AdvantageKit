@@ -26,6 +26,11 @@ class LoggedSystemStats {
 
   private LoggedSystemStats() {}
 
+  /** Forgets the NetworkTables clients seen, for Logger. */
+  static void resetForTesting() {
+    lastNTRemoteIds = new HashSet<>();
+  }
+
   public static void saveToLog(LogTable table) {
     // Update inputs from conduit
     ConduitApi conduit = ConduitApi.getInstance();

@@ -14,6 +14,11 @@ import org.wpilib.hardware.power.PowerDistribution;
 public class LoggedPowerDistribution {
   private static LoggedPowerDistribution instance;
 
+  /** Forgets the power distribution module configured, for Logger. */
+  static void resetForTesting() {
+    instance = null;
+  }
+
   private int busID;
   private int moduleID;
   private int moduleType;

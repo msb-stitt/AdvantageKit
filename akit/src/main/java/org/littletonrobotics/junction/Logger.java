@@ -54,7 +54,7 @@ public class Logger {
   private static Map<String, String> metadata = new HashMap<>();
   private static ConsoleSource console = null;
   private static List<LoggedNetworkInput> dashboardInputs = new ArrayList<>();
-  private static final GcStatsCollector gcStatsCollector = new GcStatsCollector();
+  private static GcStatsCollector gcStatsCollector = new GcStatsCollector();
   private static Supplier<ByteBuffer[]> urclSupplier = null;
   private static boolean enableConsole = true;
   private static boolean checkRobotBase = true;
@@ -62,7 +62,7 @@ public class Logger {
   private static LogReplaySource replaySource;
   private static final BlockingQueue<LogTable> receiverQueue =
       new ArrayBlockingQueue<LogTable>(receiverQueueCapacity);
-  private static final ReceiverThread receiverThread = new ReceiverThread(receiverQueue);
+  private static ReceiverThread receiverThread = new ReceiverThread(receiverQueue);
   private static boolean receiverQueueFault = false;
   private static double lastReceiverQueueFault = Double.NEGATIVE_INFINITY;
   private static final Alert receiverQueueAlert =
@@ -135,6 +135,37 @@ public class Logger {
     if (!running) {
       metadata.put(key, value);
     }
+  }
+
+  /**
+   * Returns the logging system to its state before any robot used it: ended, with no data
+   * receivers, replay source, metadata or dashboard inputs, a new receiver thread, and the static
+   * state of AutoLogOutputManager, AlertLogger, LoggedSystemStats and LoggedPowerDistribution
+   * cleared. For tests that run several robots, one after another, in one JVM; not for robot code.
+   */
+  public static void resetForTesting() {
+    end();
+    cycleCount = 0;
+    entry = new LogTable(0);
+    outputTable = null;
+    robotBasePrefix = "RobotBase";
+    metadata = new HashMap<>();
+    console = null;
+    dashboardInputs = new ArrayList<>();
+    gcStatsCollector = new GcStatsCollector();
+    urclSupplier = null;
+    enableConsole = true;
+    checkRobotBase = true;
+    replaySource = null;
+    receiverQueue.clear();
+    receiverThread = new ReceiverThread(receiverQueue);
+    receiverQueueFault = false;
+    lastReceiverQueueFault = Double.NEGATIVE_INFINITY;
+    receiverQueueAlert.set(false);
+    AutoLogOutputManager.resetForTesting();
+    AlertLogger.resetForTesting();
+    LoggedSystemStats.resetForTesting();
+    LoggedPowerDistribution.resetForTesting();
   }
 
   /** Disables automatic console capture. */
