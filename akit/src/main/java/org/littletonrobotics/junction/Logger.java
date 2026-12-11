@@ -58,6 +58,7 @@ public class Logger {
   private static Supplier<ByteBuffer[]> urclSupplier = null;
   private static boolean enableConsole = true;
   private static boolean checkRobotBase = true;
+  private static Runnable replayEndAction = () -> System.exit(0);
 
   private static LogReplaySource replaySource;
   private static final BlockingQueue<LogTable> receiverQueue =
@@ -139,9 +140,10 @@ public class Logger {
 
   /**
    * Returns the logging system to its state before any robot used it: ended, with no data
-   * receivers, replay source, metadata or dashboard inputs, a new receiver thread, and the static
-   * state of AutoLogOutputManager, AlertLogger, LoggedSystemStats and LoggedPowerDistribution
-   * cleared. For tests that run several robots, one after another, in one JVM; not for robot code.
+   * receivers, replay source, metadata or dashboard inputs, a new receiver thread, the JVM exiting
+   * at a replay's end, and the static state of AutoLogOutputManager, AlertLogger, LoggedSystemStats
+   * and LoggedPowerDistribution cleared. For tests that run several robots, one after another, in
+   * one JVM; not for robot code.
    */
   public static void resetForTesting() {
     end();
@@ -156,6 +158,7 @@ public class Logger {
     urclSupplier = null;
     enableConsole = true;
     checkRobotBase = true;
+    replayEndAction = () -> System.exit(0);
     replaySource = null;
     receiverQueue.clear();
     receiverThread = new ReceiverThread(receiverQueue);
@@ -166,6 +169,16 @@ public class Logger {
     AlertLogger.resetForTesting();
     LoggedSystemStats.resetForTesting();
     LoggedPowerDistribution.resetForTesting();
+  }
+
+  /**
+   * Sets what the logging system does when a replay reaches its log's end, after it ends itself. By
+   * default it exits the JVM. For tests that run several robots in one JVM; not for robot code.
+   *
+   * @param action The action to run.
+   */
+  public static void setReplayEndAction(Runnable action) {
+    replayEndAction = action;
   }
 
   /** Disables automatic console capture. */
@@ -329,7 +342,8 @@ public class Logger {
       } else {
         if (!replaySource.updateTable(entry)) {
           end();
-          System.exit(0);
+          replayEndAction.run();
+          return;
         }
       }
 
